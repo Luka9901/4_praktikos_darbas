@@ -1,21 +1,20 @@
 package com.example.a4_praktikos_darbas;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import androidx.appcompat.app.AlertDialog;
-import android.content.Intent;
-
 import java.util.ArrayList;
+import com.google.android.material.appbar.MaterialToolbar;
 
 public class MainActivity extends AppCompatActivity {
-
-    private Button btnAdd, btnDelete;
     private ListView listViewNotes;
     private ArrayAdapter<Note> adapter;
     private ArrayList<Note> notesList;
@@ -29,10 +28,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         Log.d("MainActivity", "onCreate called");
 
-        btnAdd = findViewById(R.id.btnAdd);
-        btnDelete = findViewById(R.id.btnDelete);
-        listViewNotes = findViewById(R.id.listViewNotes);
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
+        listViewNotes = findViewById(R.id.listViewNotes);
         radioGroupStorage = findViewById(R.id.radioGroupStorage);
         radioSharedPrefs = findViewById(R.id.radioSharedPrefs);
         radioFile = findViewById(R.id.radioFile);
@@ -51,16 +50,6 @@ public class MainActivity extends AppCompatActivity {
             }
             notesList = StorageManager.loadNotes(this);
             updateListView();
-        });
-
-        btnAdd.setOnClickListener(v -> {
-            Log.d("MainActivity", "Add clicked");
-            startActivity(new Intent(this, AddNoteActivity.class));
-        });
-
-        btnDelete.setOnClickListener(v -> {
-            Log.d("MainActivity", "Delete clicked");
-            startActivity(new Intent(this, DeleteNoteActivity.class));
         });
 
         notesList = StorageManager.loadNotes(this);
@@ -84,5 +73,23 @@ public class MainActivity extends AppCompatActivity {
     private void updateListView() {
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, notesList);
         listViewNotes.setAdapter(adapter);
+    }
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.main_menu, menu);
+        return true;
+    }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.menu_add_note) {
+            startActivity(new Intent(this, AddNoteActivity.class));
+            return true;
+        } else if (id == R.id.menu_delete_note) {
+            startActivity(new Intent(this, DeleteNoteActivity.class));
+            return true;
+        } else {
+            return super.onOptionsItemSelected(item);
+        }
     }
 }
